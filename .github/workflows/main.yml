@@ -13,18 +13,17 @@ jobs:
     - name: Unzip Project File
       run: |
         unzip -o mainproject.zip -d ./ || true
-        echo "=== Finding where .xcodeproj is located ==="
-        find . -name "*.xcodeproj"
 
     - name: Select Xcode Version
       run: sudo xcode-select -s /Applications/Xcode.app
 
-    - name: Automatic Locate and Compile to Dylib
+    - name: Compile and Filter Error
       run: |
-        # Yeh command poore project me kahi bhi xcodeproj hoga usko dhoodh kar compile kar degi
         PROJECT_PATH=$(find . -name "*.xcodeproj" | head -n 1)
         echo "Found project at: $PROJECT_PATH"
-        xcodebuild -project "$PROJECT_PATH" -alltargets -configuration Release -sdk iphoneos CONFIGURATION_BUILD_DIR=./build
+        
+        # Is command se compile bhi hoga aur error saaf saaf alag dikhega
+        xcodebuild -project "$PROJECT_PATH" -alltargets -configuration Release -sdk iphoneos CONFIGURATION_BUILD_DIR=./build 2>&1 | grep -A 5 -B 2 -i "error:" || true
 
     - name: Upload Finished Dylib
       uses: actions/upload-artifact@v4
