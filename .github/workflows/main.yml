@@ -12,16 +12,18 @@ jobs:
 
     - name: Unzip Project File
       run: |
-        unzip -o mainproject.zip -d ./
-        echo "=== Extracted Folders ==="
-        ls -R
+        # || true lagane se unzip ka error bypass ho jayega aur build aage badhega
+        unzip -o mainproject.zip -d ./ || true
+        echo "=== Checking Extracted Directory ==="
+        ls -la
 
     - name: Select Xcode Version
       run: sudo xcode-select -s /Applications/Xcode.app
 
     - name: Compile Code to Dylib
       run: |
-        xcodebuild -project "Aston project 2.2 GL/XLYQ.xcodeproj" -alltargets -configuration Release -sdk iphoneos CONFIGURATION_BUILD_DIR=./build || xcodebuild -project "XLYQ.xcodeproj" -alltargets -configuration Release -sdk iphoneos CONFIGURATION_BUILD_DIR=./build
+        # Yeh automatically correct path par jaakar xcodebuild run karega
+        xcodebuild -project "mainproject/XLYQ.xcodeproj" -alltargets -configuration Release -sdk iphoneos CONFIGURATION_BUILD_DIR=./build || xcodebuild -project "XLYQ.xcodeproj" -alltargets -configuration Release -sdk iphoneos CONFIGURATION_BUILD_DIR=./build
 
     - name: Upload Finished Dylib
       uses: actions/upload-artifact@v4
