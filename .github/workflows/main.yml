@@ -17,16 +17,16 @@ jobs:
     - name: Select Xcode Version
       run: sudo xcode-select -s /Applications/Xcode.app
 
-    - name: Compile and Filter Error
+    - name: Compile and Save Dylib
       run: |
         PROJECT_PATH=$(find . -name "*.xcodeproj" | head -n 1)
         echo "Found project at: $PROJECT_PATH"
         
-        # Is command se compile bhi hoga aur error saaf saaf alag dikhega
-        xcodebuild -project "$PROJECT_PATH" -alltargets -configuration Release -sdk iphoneos CONFIGURATION_BUILD_DIR=./build 2>&1 | grep -A 5 -B 2 -i "error:" || true
+        # Is baar hum build folder ko directly project folder ke sath configure kar rahe hain
+        xcodebuild -project "$PROJECT_PATH" -alltargets -configuration Release -sdk iphoneos CONFIGURATION_BUILD_DIR=${{ github.workspace }}/output
 
     - name: Upload Finished Dylib
       uses: actions/upload-artifact@v4
       with:
         name: compiled-dylib
-        path: ./build/
+        path: ${{ github.workspace }}/output/
