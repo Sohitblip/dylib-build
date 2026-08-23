@@ -17,16 +17,10 @@ jobs:
     - name: Select Xcode Version
       run: sudo xcode-select -s /Applications/Xcode.app
 
-    - name: Compile and Save Dylib
+    - name: Compile and Show Real Error
       run: |
         PROJECT_PATH=$(find . -name "*.xcodeproj" | head -n 1)
         echo "Found project at: $PROJECT_PATH"
         
-        # Is baar hum build folder ko directly project folder ke sath configure kar rahe hain
-        xcodebuild -project "$PROJECT_PATH" -alltargets -configuration Release -sdk iphoneos CONFIGURATION_BUILD_DIR=${{ github.workspace }}/output
-
-    - name: Upload Finished Dylib
-      uses: actions/upload-artifact@v4
-      with:
-        name: compiled-dylib
-        path: ${{ github.workspace }}/output/
+        # Yeh command sirf short errors ko filter karke dikhaegi taaki lambe logs me dhoondhna na pade
+        xcodebuild -project "$PROJECT_PATH" -alltargets -configuration Release -sdk iphoneos CONFIGURATION_BUILD_DIR=${{ github.workspace }}/output-test 2>&1 | grep -E "error:|fatal error:" || xcodebuild -project "$PROJECT_PATH" -alltargets -configuration Release -sdk iphoneos CONFIGURATION_BUILD_DIR=${{ github.workspace }}/output-test
